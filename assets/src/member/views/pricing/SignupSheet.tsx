@@ -22,6 +22,21 @@ interface Props {
 
 interface SignupResult { redirect: string; checkout_url?: string }
 
+/** Came from the popup's "button to the membership page"? Then the sign-up counts as a popup sign-up (and gets the book tag). */
+function popupRef(): { source?: 'popup'; variant?: string } {
+	let variant: string | null = null;
+	try {
+		const q = new URLSearchParams( window.location.search );
+		if ( q.get( 'wvm_ref' ) === 'popup' ) {
+			variant = q.get( 'wvm_v' ) || 'a';
+		}
+		variant = variant || window.sessionStorage.getItem( 'wvm_popup_ref' );
+	} catch {
+		/* storage blocked */
+	}
+	return variant ? { source: 'popup', variant: variant === 'b' ? 'b' : 'a' } : {};
+}
+
 export function SignupSheet( { plan, currency, defaultCountry, onClose, onLogin }: Props ) {
 	const countries = useMemo( countryOptions, [] );
 	const [ f, setF ] = useState( {
@@ -87,6 +102,7 @@ export function SignupSheet( { plan, currency, defaultCountry, onClose, onLogin 
 				marketing_consent: f.marketing_consent,
 				website: f.website,
 				timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || undefined,
+				...popupRef(),
 			} );
 			track( 'wvm_signup_complete', { plan: plan.slug, currency, free: plan.is_free } );
 			go( data.redirect || data.checkout_url || config.dashboardUrl );

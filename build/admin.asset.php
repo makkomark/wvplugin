@@ -6,5 +6,5 @@
 		'wp-components',
 		'wp-element'
 	),
-	'version' => '2fbdb5442f8068c7942b'
+	'version' => 'ef86e80eee51c244d0ab'
 );

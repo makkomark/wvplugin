@@ -249,6 +249,8 @@ html.wvm-pop-lock { overflow: hidden; }
 .wvm-pop__actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
 .wvm-pop__actions.is-stack { flex-direction: column; }
 .wvm-pop__actions.is-stack > * { width: 100%; }
+.wvm-pop__actions.is-link { margin-top: 20px; }
+.wvm-pop__actions.is-link > .wvm-pop__btn { width: 100%; }
 
 .wvm-pop__legal { margin: 2px 0 0; font-size: 12px; color: var(--pop-muted); text-align: center; }
 .wvm-pop__legal a, .wvm-pop__foot a { color: var(--pop-primary); font-weight: 650; text-decoration: underline; text-underline-offset: 2px; }

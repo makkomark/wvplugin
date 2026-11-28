@@ -25,7 +25,7 @@ use WitsValley\Members\Support\Settings;
  */
 final class PopupService {
 
-	public const EVENTS = array( 'view', 'close', 'signup', 'lead', 'upgrade_click' );
+	public const EVENTS = array( 'view', 'close', 'signup', 'lead', 'upgrade_click', 'offer_click' );
 
 	public const VARIANTS = array( 'a', 'b', 'upgrade' );
 
@@ -67,7 +67,7 @@ final class PopupService {
 		}
 		return array(
 			'kind'       => $kind,
-			'mode'       => 'email' === $s['mode'] ? 'email' : 'join',
+			'mode'       => in_array( $s['mode'], array( 'email', 'link' ), true ) ? $s['mode'] : 'join',
 			'preview'    => $preview,
 			'restUrl'    => esc_url_raw( rest_url( WVM_REST_NS . '/' ) ),
 			'freePlanId' => $free ? (int) $free['id'] : 0,
@@ -79,6 +79,7 @@ final class PopupService {
 				'bullets'      => array_values( array_filter( array_map( 'strval', (array) $s['bullets'] ) ) ),
 				'button'       => (string) $s['button'],
 				'emailButton'  => (string) $s['email_button'],
+				'linkButton'   => (string) $s['link_button'],
 				'note'         => (string) $s['note'],
 				'imageUrl'     => (string) $s['image_url'],
 				'bookUrl'      => (string) $s['book_url'],
@@ -99,11 +100,21 @@ final class PopupService {
 				'dismissDays'  => max( 0, (int) $s['dismiss_days'] ),
 			),
 			'urls'       => array(
-				'terms'     => (string) $this->settings->get( 'general', 'terms_url', '' ),
-				'privacy'   => (string) ( $this->settings->get( 'general', 'privacy_url', '' ) ?: get_privacy_policy_url() ),
-				'login'     => wp_login_url( $this->currentUrl() ),
-				'dashboard' => add_query_arg( 'welcome', '1', Urls::dashboard() ),
-				'upgrade'   => add_query_arg( 'plan', sanitize_key( (string) $s['upgrade_plan'] ), Urls::pricing() ),
+				'terms'      => (string) $this->settings->get( 'general', 'terms_url', '' ),
+				'privacy'    => (string) ( $this->settings->get( 'general', 'privacy_url', '' ) ?: get_privacy_policy_url() ),
+				'login'      => wp_login_url( $this->currentUrl() ),
+				'dashboard'  => add_query_arg( 'welcome', '1', Urls::dashboard() ),
+				'upgrade'    => add_query_arg( 'plan', sanitize_key( (string) $s['upgrade_plan'] ), Urls::pricing() ),
+				// "Button to the membership page" mode. wvm_ref lets the signup on that page count as a popup sign-up.
+				'membership' => add_query_arg(
+					array_filter(
+						array(
+							'plan'    => sanitize_key( (string) $s['link_plan'] ),
+							'wvm_ref' => 'popup',
+						)
+					),
+					Urls::pricing()
+				),
 			),
 			'siteName'   => (string) $this->settings->get( 'general', 'business_name', get_bloginfo( 'name' ) ),
 		);
@@ -304,8 +315,10 @@ final class PopupService {
 			}
 		}
 		foreach ( $out as $v => $row ) {
-			$won               = 'upgrade' === $v ? $row['upgrade_click'] : $row['signup'] + $row['lead'];
-			$out[ $v ]['rate'] = $row['view'] ? round( 100 * $won / $row['view'], 1 ) : 0.0;
+			$won                     = 'upgrade' === $v ? $row['upgrade_click'] : $row['signup'] + $row['lead'];
+			$clicks                  = 'upgrade' === $v ? $row['upgrade_click'] : $row['offer_click'];
+			$out[ $v ]['rate']       = $row['view'] ? round( 100 * $won / $row['view'], 1 ) : 0.0;
+			$out[ $v ]['click_rate'] = $row['view'] ? round( 100 * $clicks / $row['view'], 1 ) : 0.0;
 		}
 		return array(
 			'days'     => $days,

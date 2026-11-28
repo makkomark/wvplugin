@@ -18,7 +18,7 @@ final class PopupController extends Controller {
 				$b     = $this->body( $r );
 				$event = (string) ( $b['event'] ?? '' );
 				// Sign-ups and leads are counted server-side when they actually happen.
-				if ( ! in_array( $event, array( 'view', 'close', 'upgrade_click' ), true ) ) {
+				if ( ! in_array( $event, array( 'view', 'close', 'upgrade_click', 'offer_click' ), true ) ) {
 					throw DomainError::validation( array( 'event' => 'Unknown event.' ) );
 				}
 				$this->rateLimit( 'popup_event', 120 );

@@ -133,7 +133,7 @@ DELETE /plans/{id}/prices/{currency}
 PUT /plans/{id}/prices/{currency}
 POST /plans/{id}/restore
 POST /public/applications
-POST /public/popup/event   (view | close | upgrade_click)
+POST /public/popup/event   (view | close | upgrade_click | offer_click)
 POST /public/popup/lead    (email-only mode)
 POST /public/kit/webhook/{secret}/{event}   (Kit → plugin; event = unsubscribe|bounce|complain|activate)
 GET /public/geo

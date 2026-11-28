@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.6 — 2026-11-28
+- **Popup "Button only" version** (Settings › Popup › Offer › What the popup asks for). The same free-book art, headline,
+  text and points, with no form: one button opens the Membership page (optionally on a chosen plan). Sign-ups made there
+  after clicking count as popup sign-ups and get the `WV-FREE-BOOK` Kit tag; Results shows the clicks.
+
 ## 1.0.5 — 2026-11-28
 - **Keep the WooCommerce shop** (Settings › Payments). Off by default, which keeps the earlier behaviour: WooCommerce only takes
   membership payments, and the shop, product pages, cart and checkout open the membership page; My Account opens the dashboard.

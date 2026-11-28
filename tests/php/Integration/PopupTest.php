@@ -134,4 +134,25 @@ final class PopupTest extends TestCase {
 		$this->expectException( \WitsValley\Members\Support\DomainError::class );
 		$popup->record( 'hack', 'a' );
 	}
+
+	public function test_button_mode_links_to_the_membership_page_and_counts_clicks(): void {
+		$settings = wvm( Settings::class );
+		$settings->set( 'popup', 'mode', 'link' );
+		$settings->set( 'popup', 'link_plan', 'free' );
+		$popup = wvm( PopupService::class );
+		$this->go_to( get_permalink( $this->post ) );
+		$cfg = $popup->forRequest();
+		$this->assertSame( 'link', $cfg['mode'] );
+		$this->assertSame( 'Become a member & get the book', $cfg['copy']['linkButton'] );
+		$this->assertStringContainsString( 'wvm_ref=popup', $cfg['urls']['membership'] );
+		$this->assertStringContainsString( 'plan=free', $cfg['urls']['membership'] );
+
+		$popup->record( 'view', 'a' );
+		$popup->record( 'view', 'a' );
+		$popup->record( 'offer_click', 'a' );
+		$s = $popup->stats( 7 )['variants']['a'];
+		$this->assertSame( 1, $s['offer_click'] );
+		$this->assertSame( 50.0, $s['click_rate'] );
+		$this->assertSame( 0.0, $s['rate'], 'A click is not a sign-up.' );
+	}
 }

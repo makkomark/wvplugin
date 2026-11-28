@@ -135,7 +135,7 @@ final class SettingsController extends Controller {
 				$b[ $k ] = $tag;
 			}
 		}
-		if ( isset( $b['mode'] ) && ! in_array( $b['mode'], array( 'join', 'email' ), true ) ) {
+		if ( isset( $b['mode'] ) && ! in_array( $b['mode'], array( 'join', 'email', 'link' ), true ) ) {
 			$errors['mode'] = 'Invalid choice.';
 		}
 		foreach ( array( 'image_url', 'book_url' ) as $k ) {
@@ -158,10 +158,13 @@ final class SettingsController extends Controller {
 				$b[ $k ] = array_values( array_filter( array_map( static fn( $v ) => sanitize_text_field( (string) $v ), (array) $b[ $k ] ) ) );
 			}
 		}
+		if ( isset( $b['link_plan'] ) ) {
+			$b['link_plan'] = sanitize_key( (string) $b['link_plan'] );
+		}
 		if ( isset( $b['post_types'] ) ) {
 			$b['post_types'] = array_values( array_filter( array_map( 'sanitize_key', $b['post_types'] ) ) );
 		}
-		foreach ( array( 'eyebrow', 'headline', 'headline_b', 'button', 'email_button', 'note', 'success_title', 'upgrade_eyebrow', 'upgrade_headline', 'upgrade_button', 'upgrade_plan' ) as $k ) {
+		foreach ( array( 'eyebrow', 'headline', 'headline_b', 'button', 'email_button', 'link_button', 'note', 'success_title', 'upgrade_eyebrow', 'upgrade_headline', 'upgrade_button', 'upgrade_plan' ) as $k ) {
 			if ( isset( $b[ $k ] ) ) {
 				$b[ $k ] = sanitize_text_field( (string) $b[ $k ] );
 			}

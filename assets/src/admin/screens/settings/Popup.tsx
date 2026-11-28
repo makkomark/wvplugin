@@ -21,7 +21,7 @@ import { useSettingsGroup, SettingsFrame, Section } from "./shared";
 
 interface PopupValues extends Record<string, unknown> {
   enabled: boolean;
-  mode: "join" | "email";
+  mode: "join" | "email" | "link";
   eyebrow: string;
   headline: string;
   headline_b: string;
@@ -29,6 +29,8 @@ interface PopupValues extends Record<string, unknown> {
   bullets: string[];
   button: string;
   email_button: string;
+  link_button: string;
+  link_plan: string;
   note: string;
   image_url: string;
   book_url: string;
@@ -54,7 +56,15 @@ interface PopupValues extends Record<string, unknown> {
 }
 
 type Row = Record<
-  "view" | "close" | "signup" | "lead" | "upgrade_click" | "paid" | "rate",
+  | "view"
+  | "close"
+  | "signup"
+  | "lead"
+  | "upgrade_click"
+  | "offer_click"
+  | "paid"
+  | "rate"
+  | "click_rate",
   number
 >;
 interface Stats {
@@ -113,6 +123,7 @@ function Preview({
   variant: "a" | "b";
 }) {
   const email = v.mode === "email";
+  const link = v.mode === "link";
   const headline = variant === "b" && v.headline_b ? v.headline_b : v.headline;
   return (
     <div className="wvm-pop is-open is-preview" data-kind={kind}>
@@ -172,32 +183,40 @@ function Preview({
                   ))}
                 </ul>
               )}
-              <div className="wvm-pop__form">
-                <div className="wvm-pop__row">
-                  <div className="wvm-pop__field">
-                    <label>First name</label>
-                    <span className="wvm-pop__input" />
-                  </div>
-                  <div className="wvm-pop__field">
-                    <label>Email</label>
-                    <span className="wvm-pop__input" />
-                  </div>
+              {link ? (
+                <div className="wvm-pop__actions is-link">
+                  <span className="wvm-pop__btn is-block">
+                    {v.link_button} →
+                  </span>
                 </div>
-                {!email && (
-                  <div className="wvm-pop__field">
-                    <label>Create a password</label>
-                    <span className="wvm-pop__input" />
+              ) : (
+                <div className="wvm-pop__form">
+                  <div className="wvm-pop__row">
+                    <div className="wvm-pop__field">
+                      <label>First name</label>
+                      <span className="wvm-pop__input" />
+                    </div>
+                    <div className="wvm-pop__field">
+                      <label>Email</label>
+                      <span className="wvm-pop__input" />
+                    </div>
                   </div>
-                )}
-                <span className="wvm-pop__btn is-block">
-                  {email ? v.email_button : v.button} →
-                </span>
-                <p className="wvm-pop__legal">
-                  {email
-                    ? "We’ll email you the book and a short series of guides. Unsubscribe any time."
-                    : "By joining you agree to the terms of membership and privacy policy."}
-                </p>
-              </div>
+                  {!email && (
+                    <div className="wvm-pop__field">
+                      <label>Create a password</label>
+                      <span className="wvm-pop__input" />
+                    </div>
+                  )}
+                  <span className="wvm-pop__btn is-block">
+                    {email ? v.email_button : v.button} →
+                  </span>
+                  <p className="wvm-pop__legal">
+                    {email
+                      ? "We’ll email you the book and a short series of guides. Unsubscribe any time."
+                      : "By joining you agree to the terms of membership and privacy policy."}
+                  </p>
+                </div>
+              )}
               <p className="wvm-pop__foot">
                 {v.note && <span>{v.note}</span>}
                 {!email && (
@@ -233,7 +252,7 @@ function StatsCard() {
   return (
     <Section
       title="Results"
-      description="Views, closes and sign-ups from the popup. “Later paid” counts popup sign-ups who have since bought a paid plan."
+      description="Views, closes and sign-ups from the popup. With the button version, clicks are the people who went to the Membership page, and sign-ups are those who then joined. “Later paid” counts popup sign-ups who have since bought a paid plan."
     >
       <div className="wvm-a-inline">
         <SelectField
@@ -267,7 +286,11 @@ function StatsCard() {
                 <span>{r.view}</span>
                 <span>{r.close}</span>
                 <span>
-                  {up ? `${r.upgrade_click} clicks` : r.signup + r.lead}
+                  {up
+                    ? `${r.upgrade_click} clicks`
+                    : r.offer_click > 0
+                    ? `${r.signup + r.lead} · ${r.offer_click} clicks`
+                    : r.signup + r.lead}
                 </span>
                 <span>
                   <Chip
@@ -326,7 +349,11 @@ export function PopupSettings() {
             <span>
               {v.enabled
                 ? `${
-                    v.mode === "email" ? "Email only" : "Join free"
+                    v.mode === "email"
+                      ? "Email only"
+                      : v.mode === "link"
+                      ? "Button to the membership page"
+                      : "Join free"
                   } · shows after ${v.delay_seconds}s or ${
                     v.scroll_percent
                   }% scroll${v.exit_intent ? ", or when leaving" : ""}`
@@ -360,7 +387,7 @@ export function PopupSettings() {
                 <>
                   <Section
                     title="Sign-up"
-                    description="Join free creates a free membership (dashboard, free lessons, upgrade path). Email only just adds them to Kit."
+                    description="Join free creates a free membership in the popup (dashboard, free lessons, upgrade path). Email only just adds them to Kit. Button shows the same book and text with one button that opens the Membership page, where they choose a plan."
                   >
                     <SelectField
                       label="What the popup asks for"
@@ -378,8 +405,22 @@ export function PopupSettings() {
                           value: "email",
                           label: "Email only: name and email, sent to Kit",
                         },
+                        {
+                          value: "link",
+                          label:
+                            "Button only: no form, opens the Membership page",
+                        },
                       ]}
                     />
+                    {v.mode === "link" && (
+                      <TextField
+                        label="Plan to highlight (optional)"
+                        value={v.link_plan}
+                        onChange={(link_plan) => s.set({ link_plan })}
+                        placeholder="e.g. free or premium"
+                        help="The plan slug the Membership page opens on. Leave empty to show all plans. Anyone who joins after clicking counts as a popup sign-up and gets the offer’s Kit tag."
+                      />
+                    )}
                     {v.mode === "email" && kit.data && !kit.data.connected && (
                       <Notice2 tone="warning" title="Kit isn’t connected">
                         Email-only sign-ups are sent to Kit. Connect it in
@@ -468,12 +509,20 @@ export function PopupSettings() {
                         onChange={(eyebrow) => s.set({ eyebrow })}
                       />
                       <TextField
-                        label={v.mode === "email" ? "Button" : "Button"}
-                        value={v.mode === "email" ? v.email_button : v.button}
+                        label="Button"
+                        value={
+                          v.mode === "email"
+                            ? v.email_button
+                            : v.mode === "link"
+                            ? v.link_button
+                            : v.button
+                        }
                         onChange={(x) =>
                           s.set(
                             v.mode === "email"
                               ? { email_button: x }
+                              : v.mode === "link"
+                              ? { link_button: x }
                               : { button: x },
                           )
                         }
@@ -511,7 +560,13 @@ export function PopupSettings() {
                     />
                   </Section>
                   <Section title="After they sign up">
-                    {v.mode === "join" ? (
+                    {v.mode === "link" ? (
+                      <p className="wvm-a-help">
+                        They sign up on the Membership page and land in their
+                        dashboard as usual. The book download is in Kit’s email
+                        (tag {v.offer_tag || "WV-FREE-BOOK"}).
+                      </p>
+                    ) : v.mode === "join" ? (
                       <>
                         <TextField
                           label="Title"

@@ -11,7 +11,7 @@ WitsValley › Settings › Popup. Off until you switch it on.
 ## Who sees what
 | Person | Sees |
 | --- | --- |
-| Visitor (not logged in) | The free-book offer: *Join free* (name, email, password) or, in *Email only* mode, name and email |
+| Visitor (not logged in) | The free-book offer: *Join free* (name, email, password), *Email only* (name and email), or *Button only* (no form, one button to the Membership page) |
 | Logged-in free member | The upgrade popup (opens the pricing page on the chosen plan) |
 | Paying member, staff without a membership | Nothing |
 
@@ -28,8 +28,13 @@ hidden for the number of days you set. On phones it's a bottom sheet and the key
   "Add free members to Kit" is off, because they asked for the book.
 - **Email only:** a Kit subscriber is created with `WV-LEAD` and `WV-FREE-BOOK`. No membership, so use `WV-LEAD` for a
   "become a member" follow-up. Needs Kit connected.
+- **Button only:** the same book, words and points, with one button (default "Become a member & get the book") that opens
+  the Membership page, optionally on one plan (**Plan to highlight**, e.g. `free`). They choose a plan and sign up there as
+  usual. The link carries `wvm_ref=popup`, so that sign-up still counts as a popup sign-up and gets `WV-FREE-BOOK`.
+  The book itself comes from Kit's email. A click also hides the popup for the "days after closing" setting.
 
 ## Results
-Settings › Popup › Results: views, closes, sign-ups and conversion (sign-ups ÷ views) per version, plus **Later paid**:
+Settings › Popup › Results: views, closes, sign-ups and conversion (sign-ups ÷ views) per version. In *Button only* mode the
+sign-ups column also shows clicks (people who went to the Membership page). Plus **Later paid**:
 popup sign-ups who have since bought a paid plan. With a second headline set, half of visitors see each; keep the winner
 after a few hundred views each.

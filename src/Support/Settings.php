@@ -99,6 +99,8 @@ final class Settings {
 				'bullets'          => array( 'The free WitsValley book (PDF)', 'Guide emails to put it into practice', 'Free lessons and the weekly newsletter' ),
 				'button'           => 'Join free & get the book',
 				'email_button'     => 'Send me the free book',
+				'link_button'      => 'Become a member & get the book',
+				'link_plan'        => '',
 				'note'             => 'No card needed. Unsubscribe any time.',
 				'image_url'        => '',
 				'book_url'         => '',

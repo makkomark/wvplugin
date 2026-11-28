@@ -6,7 +6,7 @@ import './popup.css';
 
 interface PopupConfig {
 	kind: 'join' | 'upgrade';
-	mode: 'join' | 'email';
+	mode: 'join' | 'email' | 'link';
 	preview: boolean;
 	restUrl: string;
 	freePlanId: number;
@@ -19,6 +19,7 @@ interface PopupConfig {
 		bullets: string[];
 		button: string;
 		emailButton: string;
+		linkButton: string;
 		note: string;
 		imageUrl: string;
 		bookUrl: string;
@@ -31,7 +32,7 @@ interface PopupConfig {
 		upButton: string;
 	};
 	triggers: { delay: number; scroll: number; exitIntent: boolean; paywall: boolean; minPageviews: number; dismissDays: number };
-	urls: { terms: string; privacy: string; login: string; dashboard: string; upgrade: string };
+	urls: { terms: string; privacy: string; login: string; dashboard: string; upgrade: string; membership: string };
 }
 
 type Variant = 'a' | 'b' | 'upgrade';
@@ -122,7 +123,7 @@ function send( path: string, body: Record< string, unknown > ): Promise< { ok: b
 		.catch( () => ( { ok: false, data: null, error: { message: 'You seem to be offline. Please try again.' } } ) );
 }
 
-function event( name: 'view' | 'close' | 'upgrade_click', variant: Variant ): void {
+function event( name: 'view' | 'close' | 'upgrade_click' | 'offer_click', variant: Variant ): void {
 	if ( cfg!.preview ) {
 		return;
 	}
@@ -239,6 +240,56 @@ function build( c: PopupConfig, variant: Variant ) {
 			)
 		);
 		( body.querySelector( '.wvm-pop__btn' ) as HTMLElement | null )?.focus();
+	};
+
+	/* -- the offer with one button to the membership page (no form) -- */
+	const renderLink = () => {
+		const headline = variant === 'b' && c.copy.headlineB ? c.copy.headlineB : c.copy.headline;
+		let href = c.urls.membership;
+		try {
+			const u = new URL( href, window.location.href );
+			u.searchParams.set( 'wvm_v', variant );
+			href = u.toString();
+		} catch {
+			/* keep the plain link */
+		}
+		fill(
+			c.copy.eyebrow && h( 'span', { class: 'wvm-pop__eyebrow' }, c.copy.eyebrow ),
+			h( 'h2', { class: 'wvm-pop__title', id: titleId }, headline ),
+			c.copy.body && h( 'p', { class: 'wvm-pop__text' }, c.copy.body ),
+			c.copy.bullets.length > 0 && h( 'ul', { class: 'wvm-pop__list' }, ...c.copy.bullets.map( ( b ) => h( 'li', {}, h( 'span', { class: 'wvm-pop__tick' }, svg( ICON.check, 13 ) ), b ) ) ),
+			h(
+				'div',
+				{ class: 'wvm-pop__actions is-link' },
+				h(
+					'a',
+					{
+						class: 'wvm-pop__btn is-block',
+						href,
+						onClick: ( e ) => {
+							if ( c.preview ) {
+								e.preventDefault();
+								return;
+							}
+							event( 'offer_click', variant );
+							// Remembered so a sign-up on the membership page counts as a popup sign-up (and gets the book tag).
+							store.set( 'wvm_popup_ref', variant, true );
+							if ( c.triggers.dismissDays > 0 ) {
+								store.set( 'wvm_popup_dismissed', String( Date.now() ) );
+							}
+						},
+					},
+					c.copy.linkButton,
+					svg( ICON.arrow, 18 )
+				)
+			),
+			h(
+				'p',
+				{ class: 'wvm-pop__foot' },
+				c.copy.note && h( 'span', {}, c.copy.note ),
+				h( 'span', {}, 'Already a member? ', h( 'a', { href: c.urls.login }, 'Log in' ) )
+			)
+		);
 	};
 
 	/* -- the offer form (join free, or email only) -- */
@@ -369,6 +420,8 @@ function build( c: PopupConfig, variant: Variant ) {
 
 	if ( c.kind === 'upgrade' ) {
 		renderUpgrade();
+	} else if ( c.mode === 'link' ) {
+		renderLink();
 	} else {
 		renderOffer();
 	}
