@@ -5,6 +5,7 @@ namespace WitsValley\Members\Rest;
 
 use WitsValley\Members\Domain\Access\LevelResolver;
 use WitsValley\Members\Domain\Enterprise\OrganisationService;
+use WitsValley\Members\Domain\Library\MemberLibrary;
 use WitsValley\Members\Domain\Member\MemberService;
 use WitsValley\Members\Domain\Notification\InAppNotifier;
 use WitsValley\Members\Domain\Notification\Mailer;
@@ -99,6 +100,16 @@ final class MeController extends Controller {
 		$this->route( 'POST', '/me/subscription/join-free', fn() => $this->subs->startFree( (int) $this->me()['id'] ), $m );
 
 		// Orders & payment methods.
+		$this->route( 'GET', '/me/books', fn() => wvm( MemberLibrary::class )->forUser( get_current_user_id() ), $m );
+		$this->route(
+			'POST',
+			'/me/books/(?P<id>\d+)/claim',
+			function ( $r ) {
+				$this->rateLimit( 'book_claim', 30, HOUR_IN_SECONDS );
+				return wvm( MemberLibrary::class )->claim( get_current_user_id(), $this->id( $r ) );
+			},
+			$m
+		);
 		$this->route( 'GET', '/me/orders', fn( $r ) => $this->paged( $this->myOrders( $this->pagination( $r, 20 ) ) ), $m );
 		$this->route( 'GET', '/me/orders/(?P<id>\d+)/receipt\.pdf', fn( $r ) => $this->receipt( $this->id( $r ) ), $m );
 		$this->route( 'GET', '/me/payment-methods', fn() => wvm( PaymentMethodService::class )->forMember( (int) $this->me()['id'] ), $m );
@@ -245,7 +256,16 @@ final class MeController extends Controller {
 			'payment_methods'  => wvm( PaymentMethodService::class )->forMember( $id ),
 			'impersonating'    => (bool) wvm( \WitsValley\Members\Frontend\Frontend::class )->impersonator(),
 			'nonce'            => wp_create_nonce( 'wp_rest' ),
+			'library'          => $this->hasLibrary(),
 		);
+	}
+
+	/** Show "My books" when any book is free for members, or the member already owns downloads. */
+	private function hasLibrary(): bool {
+		if ( ! function_exists( 'wc_get_customer_available_downloads' ) ) {
+			return false;
+		}
+		return wvm( MemberLibrary::class )->isActive() || (bool) wc_get_customer_available_downloads( get_current_user_id() );
 	}
 
 	/**

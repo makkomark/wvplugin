@@ -202,6 +202,7 @@ interface PaymentValues extends Record< string, unknown > {
 	transaction_meta_keys: Record< string, string[] >;
 	gateway_currencies: Record< string, string[] >;
 	woo_shop: boolean;
+	member_books: '' | '0' | '1' | '2' | '3';
 }
 
 function Payments() {
@@ -249,6 +250,26 @@ function Payments() {
 								v.woo_shop
 									? 'On: the shop, product pages, cart, checkout and My Account work as normal. Only the hidden membership products open the membership page.'
 									: 'Off: WooCommerce is used only to take membership payments. The shop, product pages, cart and checkout open the membership page, and My Account opens the member dashboard.'
+							}
+						/>
+					</Section>
+					<Section title="Free books for members" description="Downloadable WooCommerce products (books, guides) that members get free in one click, with no cart or checkout.">
+						<SelectField
+							label="All downloadable products are free for"
+							value={ v.member_books ?? '' }
+							onChange={ ( member_books ) => s.set( { member_books: member_books as PaymentValues[ 'member_books' ] } ) }
+							options={ [
+								{ value: '', label: 'Nobody (choose per product or category instead)' },
+								{ value: '0', label: 'All members (Free plan included)' },
+								{ value: '1', label: 'Basic members and above' },
+								{ value: '2', label: 'Premium members and above' },
+								{ value: '3', label: 'Enterprise members' },
+							] }
+							help={
+								<>
+									Or set it on one product (Product data › General › <strong>Free for members</strong>) or a whole category (Products › Categories). A product&apos;s own setting wins, then its category, then this one. Members claim books in their dashboard under <strong>My books</strong>
+									{ v.woo_shop ? ', or with the Get it free button on the product page.' : '. Turn on the shop above to also show a Get it free button on product pages.' } Each claim is recorded as a free order in WooCommerce › Orders.
+								</>
 							}
 						/>
 					</Section>

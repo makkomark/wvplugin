@@ -15,6 +15,7 @@ import { WorkshopsTab } from './workshops/WorkshopsTab';
 import { BillingTab } from './billing/BillingTab';
 import { ProfileTab } from './profile/ProfileTab';
 import { ProgrammeTab } from './programme/ProgrammeTab';
+import { BooksTab } from './books/BooksTab';
 import { Notices, type BootParams } from './Notices';
 import { ErrorBoundary } from '../../components/ErrorBoundary';
 
@@ -90,6 +91,9 @@ function MemberApp( { params }: { params: BootParams } ) {
 	switch ( base ) {
 		case 'workshops':
 			view = <WorkshopsTab />;
+			break;
+		case 'books':
+			view = <BooksTab />;
 			break;
 		case 'billing':
 			view = <BillingTab />;

@@ -22,8 +22,11 @@ function useNav(): NavItem[] {
 	const items: NavItem[] = [
 		{ route: '', label: 'Membership', short: 'Home', icon: 'home' },
 		{ route: 'workshops', label: 'Workshops', short: 'Workshops', icon: 'calendar' },
-		{ route: 'billing', label: 'Billing', short: 'Billing', icon: 'card' },
 	];
+	if ( overview.library ) {
+		items.push( { route: 'books', label: 'My books', short: 'Books', icon: 'book' } );
+	}
+	items.push( { route: 'billing', label: 'Billing', short: 'Billing', icon: 'card' } );
 	if ( overview.organisation ) {
 		items.push( { route: 'programme', label: 'Our programme', short: 'Programme', icon: 'building' } );
 	}
@@ -33,7 +36,7 @@ function useNav(): NavItem[] {
 
 function isActive( current: string, item: string ): boolean {
 	const base = current.split( '/' )[ 0 ];
-	return item === '' ? ! [ 'workshops', 'billing', 'profile', 'programme' ].includes( base ) : base === item;
+	return item === '' ? ! [ 'workshops', 'books', 'billing', 'profile', 'programme' ].includes( base ) : base === item;
 }
 
 export function Shell( { children }: { children: ReactNode } ) {

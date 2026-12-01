@@ -44,6 +44,8 @@ POST /kit/webhooks
 DELETE /kit/webhooks
 GET /me
 PATCH /me
+GET /me/books
+POST /me/books/{id}/claim   (free book for members: creates a completed free order, returns the book with download links)
 GET /me/consultations
 POST /me/consultations
 POST /me/data-export

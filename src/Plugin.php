@@ -61,6 +61,7 @@ final class Plugin {
 		CheckoutCustomiser::class,
 		Redirects::class,
 		EmailSuppressor::class,
+		\WitsValley\Members\Woo\MemberBooks::class,
 		ContentGuard::class,
 		MediaGuard::class,
 		KitSync::class,

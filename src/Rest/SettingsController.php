@@ -32,6 +32,9 @@ final class SettingsController extends Controller {
 				if ( 'popup' === $group ) {
 					$body = self::cleanPopup( $body );
 				}
+				if ( 'payments' === $group && array_key_exists( 'member_books', $body ) ) {
+					$body['member_books'] = \WitsValley\Members\Domain\Library\MemberLibrary::cleanRule( $body['member_books'], false );
+				}
 				$diff = $this->settings->update( $group, $body );
 				wvm( Audit::class )->log( 'settings.updated', 'settings', null, $diff['before'], $diff['after'], $group );
 				if ( 'kit' === $group ) {

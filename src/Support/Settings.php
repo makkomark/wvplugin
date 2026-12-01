@@ -34,6 +34,7 @@ final class Settings {
 				),
 				'sandbox_mode'                => true,
 				'woo_shop'                    => false,
+				'member_books'                => '',
 				'checkout_fields'             => array( 'billing_phone' ),
 				'gateway_currencies'          => array(
 					'paypal'       => array( 'USD', 'EUR', 'GBP', 'CAD', 'AUD', 'CHF', 'JPY', 'SEK', 'NOK', 'DKK', 'NZD', 'SGD', 'HKD', 'PLN', 'CZK', 'HUF', 'ILS', 'MXN', 'BRL', 'PHP', 'THB', 'TWD', 'MYR' ),

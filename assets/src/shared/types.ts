@@ -344,6 +344,22 @@ export interface MeOverview {
 	payment_methods: PaymentMethod[];
 	impersonating: boolean;
 	nonce: string;
+	/** Show "My books" (free books for members, or downloads they own). */
+	library?: boolean;
+}
+
+export interface LibraryBook {
+	id: number;
+	name: string;
+	excerpt: string;
+	image: string | null;
+	/** Product page, when the shop is on. */
+	url: string | null;
+	price: string;
+	state: 'owned' | 'available' | 'locked';
+	required: number | null;
+	level_label: string | null;
+	downloads: { name: string; url: string; remaining: number | null; expires: string | null }[];
 }
 
 export interface UpgradePreview {

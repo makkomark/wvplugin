@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.0.7 — 2026-12-01
+- **Free books for members.** Downloadable WooCommerce products (books, guides) can be free for members on a chosen plan
+  or higher. Set it per product (Product data › General › *Free for members*), per product category, or for all downloadable
+  products (Settings › Payments › *Free books for members*).
+  - Members click **Get it free** and get the book straight away: no cart, no checkout. Behind the scenes a completed
+    free order is created in WooCommerce, so download links, limits and expiry work as usual and you can see every claim.
+  - Product pages and the shop show members the price crossed out ("Free with your membership"), then **Download** once
+    it's theirs. Visitors and lower plans still see the price and Add to cart, plus "Free for … members" with a join or
+    upgrade link.
+  - New **My books** page in the member dashboard: their library (claimed or bought), books free on their plan, and
+    books on higher plans. It works even when the WooCommerce shop is off.
+  - New email *Free book claimed* (Settings › Emails) with the download link. WooCommerce's own order emails, and the shop's
+    "new order" email, are not sent for these claims.
+  - Each member can claim each book once. Books they claimed stay theirs if their plan ends.
+
 ## 1.0.6 — 2026-11-28
 - **Popup "Button only" version** (Settings › Popup › Offer › What the popup asks for). The same free-book art, headline,
   text and points, with no form: one button opens the Membership page (optionally on a chosen plan). Sign-ups made there

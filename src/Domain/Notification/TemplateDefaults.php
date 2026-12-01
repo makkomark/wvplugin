@@ -37,6 +37,9 @@ final class TemplateDefaults {
 		'accept_url',
 		'business_name',
 		'support_email',
+		'book_title',
+		'download_url',
+		'library_url',
 	);
 
 	/** @return array<string,array{name:string,subject:string,preview:string,html:string,text:string}> */
@@ -186,6 +189,12 @@ final class TemplateDefaults {
 			'Your WitsValley payment link',
 			'Pay securely in one click.',
 			"<p>Hi {first_name},</p><p>Here's your secure payment link for <strong>{plan}</strong> ({amount}). It's valid for 7 days.</p>[button url=\"{pay_link}\"]Pay now[/button]"
+		);
+		$t['book_claimed']           = self::make(
+			'Free book claimed',
+			'Your free book: {book_title}',
+			'It comes free with your WitsValley membership.',
+			'<p>Hi {first_name},</p><p><strong>{book_title}</strong> is now in your WitsValley library, free with your membership.</p>[button url="{download_url}"]Download your book[/button]<p>You can download it again any time from <a href="{library_url}">My books</a> in your dashboard.</p>'
 		);
 		return $t;
 	}

@@ -71,7 +71,7 @@ the paywall card, the admin screens, emails and PDF receipts.
 - **Dark mode**: follow the visitor's device, or always light.
 
 ## Settings
-General (business details, receipts, pages), Branding (colours, fonts, dark mode), Payments (sandbox, "Keep the WooCommerce shop", currencies, gateways per country, transaction-id meta keys), Lifecycle (reminders,
+General (business details, receipts, pages), Branding (colours, fonts, dark mode), Payments (sandbox, "Keep the WooCommerce shop", "Free books for members", currencies, gateways per country, transaction-id meta keys), Lifecycle (reminders,
 grace, expiry, retries, stale orders, rejoin window; time unit "minute" compresses dunning for staging tests), Emails (sender, provider, templates with
 live preview and test send), Email log, Kit (API key, tag map, reconcile), Tools (export/import configuration, health, backup now).
 
@@ -79,3 +79,18 @@ live preview and test send), Email log, Kit (API key, tag map, reconcile), Tools
 product pages, cart and checkout redirect to the membership page and My Account goes to the member dashboard. If you also sell
 books, courses or merchandise through WooCommerce, turn on Settings › Payments › **Keep the WooCommerce shop**. The membership
 products stay hidden and still open the membership page; members still use the dashboard for their membership.
+
+**Free books for members.** Make a downloadable WooCommerce product (Virtual + Downloadable, with the book file), then choose
+who gets it free:
+- one product: Product data › General › **Free for members** (or *Not free for members* to opt one out);
+- a whole category: Products › Categories › **Free for members**;
+- every downloadable product: Settings › Payments › **Free books for members**.
+
+A product's own choice wins, then its category, then the shop-wide setting. "All members" includes the Free plan; "Basic and
+above" means Basic, Premium and Enterprise (including organisation seats).
+
+Members claim books in the dashboard under **My books**, or with the **Get it free** button on the product page when the shop
+is on. There's no cart or checkout: a completed free order is created in WooCommerce › Orders (payment method "Free with
+Basic", etc.), the download appears straight away, and the *Free book claimed* email sends them the link. WooCommerce's own
+order emails are not sent for these. Each member can claim a book once, and it stays theirs even if their plan ends. Download
+limits and expiry are the product's normal WooCommerce settings. Everyone else still buys the book at its normal price.
